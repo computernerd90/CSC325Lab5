@@ -1,0 +1,27 @@
+name: Build and Check the Library with Static Analyzers
+on: [push]
+jobs:
+  Build-And-Test-Library:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+      - name: Prepare CMake
+        run: |
+          sudo apt install build-essential cmake
+      - name: Perform the build
+        run: |
+          cd ${{ github.workspace }}
+          cmake -B build -S .
+          cmake --build build
+      - name: Run the executable with static analyzing being done
+        run: |
+          cd ${{ github.workspace }}
+          build/Lab5StaticCheck
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifact-${{ github.sha }}
+          path: build/*
+          retention-days: 2
+
